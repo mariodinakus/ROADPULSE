@@ -11,7 +11,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 let places=load(LS_PLACES,[]);
-let state={from:null,to:null,busy:false,result:null,error:''};
+let state={from:null,to:null,busy:false,result:null,error:'',addr:'',addrRes:[],addrBusy:false};
 
 function slotName(slot,custom){return slot==='home'?t('Σπίτι','Home'):slot==='work'?t('Δουλειά','Work'):(custom||t('Άλλο','Other')).slice(0,24)}
 function placeLabel(p){return p.slot==='home'||p.slot==='work'?slotName(p.slot):p.name}
@@ -150,6 +150,8 @@ function render(){
   root.innerHTML=`<div class="trip-head"><span>${esc(t('ΤΑ ΤΑΞΙΔΙΑ ΜΟΥ','MY TRIPS'))}</span><small>${esc(t('ΜΟΝΟ ΣΤΗ ΣΥΣΚΕΥΗ ΣΟΥ','STAYS ON YOUR DEVICE'))}</small></div>
   <div class="trip-chips">${chips||''}</div>
   <div class="trip-add"><select id="tripSlot"><option value="home">${esc(t('Σπίτι','Home'))}</option><option value="work">${esc(t('Δουλειά','Work'))}</option><option value="other">${esc(t('Άλλο...','Other...'))}</option></select><input id="tripName" maxlength="24" placeholder="${esc(t('Όνομα','Name'))}" hidden/><button type="button" id="tripHere">${esc(t('Κέντρο χάρτη','Map center'))}</button><button type="button" id="tripGps">◎ GPS</button></div>
+  <form class="trip-addr" id="tripAddrForm"><input id="tripAddr" type="search" maxlength="100" value="${esc(state.addr)}" placeholder="${esc(t('Ή γράψε διεύθυνση, π.χ. Καραϊσκάκη 2Β','Or type an address'))}"/><button type="submit">${state.addrBusy?'…':esc(t('Βρες','Find'))}</button></form>
+  ${state.addrRes.length?`<div class="trip-addr-res">${state.addrRes.map((x,i)=>`<button type="button" data-pick="${i}"><b>${esc(x.detail||x.name.split(',')[0])}</b><small>${esc(x.name)}</small></button>`).join('')}</div>`:''}
   ${body}`;
   wire(root);
 }
@@ -163,6 +165,26 @@ function wire(root){
     if(!navigator.geolocation)return;
     navigator.geolocation.getCurrentPosition(p=>addPlace(slot.value,nm(),p.coords.latitude,p.coords.longitude),()=>{state.error=t('Δεν δόθηκε άδεια τοποθεσίας.','Location permission denied.');render()},{enableHighAccuracy:true,timeout:9000,maximumAge:30000});
   });
+  $('#tripAddrForm',root).addEventListener('submit',async e=>{
+    e.preventDefault();
+    const v=$('#tripAddr',root).value.trim();state.addr=v;
+    if(v.length<3)return;
+    state.addrBusy=true;render();
+    try{
+      const c=mapCenter()||{lat:40.63,lon:22.94};
+      const d=await getJSON('/api/search?'+new URLSearchParams({q:v,lang:lang(),lat:c.lat,lon:c.lon}));
+      state.addrRes=(d.items||[]).slice(0,5);
+      if(!state.addrRes.length)state.error=t('Δεν βρέθηκε η διεύθυνση.','Address not found.');
+    }catch{state.error=t('Η αναζήτηση δεν είναι διαθέσιμη.','Search unavailable.')}
+    state.addrBusy=false;render();
+  });
+  root.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{
+    const x=state.addrRes[+b.dataset.pick];if(!x)return;
+    const sl=$('#tripSlot',root).value,nm2=sl==='other'?(($('#tripName',root).value.trim())||x.detail||t('Άλλο','Other')):'';
+    state.addrRes=[];state.addr='';state.error='';state.result=null;
+    addPlace(sl,nm2,x.lat,x.lon);
+    const r=raster();if(r)r.setView(x.lat,x.lon,Math.max(r.getZoom(),15));
+  }));
   root.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>removePlace(b.dataset.del)));
   const f=$('#tripFrom',root),to=$('#tripTo',root);
   if(f)f.addEventListener('change',()=>{state.from=f.value;state.result=null;state.error='';render()});
