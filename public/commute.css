@@ -60,3 +60,8 @@
 .trip-addr-res{display:flex;flex-direction:column;gap:4px;margin:-4px 0 10px}
 .trip-addr-res button{text-align:left;border:1px solid var(--border);background:var(--citysurface);color:var(--ink);border-radius:10px;padding:7px 10px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
 .trip-addr-res b{font-size:11px}.trip-addr-res small{font-size:9px;color:var(--sub)}
+
+.trip-inc-item{text-align:left;border:1px solid transparent;background:transparent;border-radius:9px;padding:6px 8px;cursor:pointer;width:100%;font:inherit}
+.trip-inc-item:hover,.trip-inc-item.is-selected{background:#fe835b1f;border-color:#fe835b80}
+#incidentList [data-incident],#trafficIncidentList [data-incident]{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+#incidentList .is-selected,#trafficIncidentList .is-selected{box-shadow:0 0 0 2px var(--orange);border-color:var(--orange)}

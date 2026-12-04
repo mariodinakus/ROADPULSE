@@ -94,7 +94,7 @@ async function compute(force){
       const inc=await getJSON(`/api/incidents?lat=${mid[1]}&lon=${mid[0]}`);
       incidents=(inc.items||[]).map(i=>({...i,dist:distToLine(i.lat,i.lon,coords)})).filter(i=>i.dist<=150)
         .sort((x,y)=>(y.delaySeconds||0)-(x.delaySeconds||0)).slice(0,6)
-        .map(i=>({id:i.id,type:i.type,description:i.description,from:i.from,to:i.to,delaySeconds:i.delaySeconds,dist:Math.round(i.dist)}));
+        .map(i=>({id:i.id,lat:i.lat,lon:i.lon,type:i.type,description:i.description,from:i.from,to:i.to,delaySeconds:i.delaySeconds,dist:Math.round(i.dist)}));
     }catch{incidentsOk=false}
     const free=route.noTrafficMinutes,delay=route.trafficDelayMinutes;
     const res={at:Date.now(),key,minutes:route.minutes,free:Number.isFinite(free)?free:(Number.isFinite(delay)?Math.max(1,route.minutes-delay):null),
@@ -140,7 +140,7 @@ function render(){
       if(ty.here!=null)hist+=`<div class="trip-row"><span>${esc(t('Τυπικά αυτή την ώρα','Typical at this hour'))}</span><b>${ty.here}′ <small>(${ty.n} ${esc(t('μετρήσεις','samples'))})</small></b></div>`;
       if(ty.best&&ty.here!=null&&ty.best.m<ty.here-1)hist+=`<div class="trip-row good"><span>${esc(t('Συνήθως πιο γρήγορα γύρω στις','Usually faster around'))}</span><b>${hh(ty.best.h)} · ${ty.best.m}′</b></div>`;
       if(ty.here==null)hist+=`<p class="trip-note">${esc(t('Κάθε φορά που ανοίγεις τη διαδρομή αποθηκεύεται στη συσκευή σου. Μετά από λίγες μέρες θα δεις τι ώρα συμφέρει να φεύγεις.','Each time you check this trip it is saved on your device. After a few days you will see the best time to leave.'))}</p>`;
-      const inc=r.incidents&&r.incidents.length?`<div class="trip-inc"><b>${esc(t('Στη διαδρομή σου','On your route'))} · ${r.incidents.length}</b>${r.incidents.map(i=>`<div class="trip-inc-item"><span>${esc(i.description||i.type)}</span><small>${esc([i.from,i.to].filter(Boolean).join(' → '))}${i.delaySeconds?' · +'+Math.max(1,Math.round(i.delaySeconds/60))+'′':''}</small></div>`).join('')}</div>`
+      const inc=r.incidents&&r.incidents.length?`<div class="trip-inc"><b>${esc(t('Στη διαδρομή σου','On your route'))} · ${r.incidents.length}</b>${r.incidents.map(i=>`<button type="button" class="trip-inc-item" data-ilat="${i.lat}" data-ilon="${i.lon}" data-iid="${esc(i.id)}"><span>${esc(i.description||i.type)}</span><small>${esc([i.from,i.to].filter(Boolean).join(' → '))}${i.delaySeconds?' · +'+Math.max(1,Math.round(i.delaySeconds/60))+'′':''}</small></button>`).join('')}</div>`
         :r.incidentsOk?`<p class="trip-note ok">${esc(t('Κανένα καταγεγραμμένο συμβάν πάνω στη διαδρομή.','No reported incidents on your route.'))}</p>`:'';
       body+=`<div class="trip-card ${v.cls}"><div class="trip-eta"><strong>${r.minutes}′</strong><span>${esc(r.km)} km${r.delay!=null&&r.delay>0?` · <em>+${r.delay}′</em> ${esc(t('από ελεύθερη ροή','vs free flow'))}${r.free!=null?' ('+r.free+'′)':''}`:''}</span></div><p class="trip-verdict">${esc(v.text)}</p>${hist}${inc}<div class="trip-actions"><button type="button" id="tripShow">${esc(t('Δες στον χάρτη','Show on map'))} ↗</button><button type="button" id="tripRefresh">↻ ${esc(t('Ανανέωση','Refresh'))}</button></div><small class="trip-src">${esc(r.source||'')} · ${new Date(r.at).toLocaleTimeString(lang()==='en'?'en-GB':'el-GR',{hour:'2-digit',minute:'2-digit'})}</small></div>`;
     }else if(a&&b&&a.id!==b.id){
@@ -186,6 +186,12 @@ function wire(root){
     const r=raster();if(r)r.setView(x.lat,x.lon,Math.max(r.getZoom(),15));
   }));
   root.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>removePlace(b.dataset.del)));
+  root.querySelectorAll('[data-ilat]').forEach(b=>b.addEventListener('click',()=>{
+    const lat=+b.dataset.ilat,lon=+b.dataset.ilon;
+    root.querySelectorAll('.trip-inc-item').forEach(x=>x.classList.toggle('is-selected',x===b));
+    const rs=raster();if(rs)rs.setView(lat,lon,Math.max(rs.getZoom(),16),window.innerWidth>900?160:0,0);
+    window.dispatchEvent(new CustomEvent('roadpulse:inspect-point',{detail:{kind:'incident',lat,lon,id:b.dataset.iid}}));
+  }));
   const f=$('#tripFrom',root),to=$('#tripTo',root);
   if(f)f.addEventListener('change',()=>{state.from=f.value;state.result=null;state.error='';render()});
   if(to)to.addEventListener('change',()=>{state.to=to.value;state.result=null;state.error='';render()});
@@ -241,6 +247,12 @@ function watchPanel(){
   new MutationObserver(check).observe(document.body,{childList:true,subtree:true});check();
 }
 
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#incidentList [data-incident],#trafficIncidentList [data-incident]');
+  if(!b)return;
+  document.querySelectorAll('#incidentList .is-selected,#trafficIncidentList .is-selected').forEach(x=>x.classList.remove('is-selected'));
+  b.classList.add('is-selected');
+},true);
 function mount(){
   const pane=$('.side-tab[data-pane="traffic"]');
   if(!pane||$('#tripsRoot'))return;
