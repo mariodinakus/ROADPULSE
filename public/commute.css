@@ -1,0 +1,51 @@
+/* ROADPULSE 4.2 · My Trips + collapsible map panel */
+.trips-card{border:1px solid var(--border);background:var(--white);border-radius:17px;padding:14px;margin:0 0 16px;box-shadow:0 8px 24px #1727450a}
+.trip-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:.09em;color:var(--blue)}
+.trip-head small{font-size:8px;color:var(--sub);letter-spacing:.06em;font-weight:800}
+.trip-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.trip-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;background:var(--blue-lite);color:var(--indigo);font-size:11px;font-weight:800}
+.trip-chip button{border:0;background:transparent;color:var(--sub);font-size:14px;line-height:1;padding:0 4px;cursor:pointer}
+.trip-add{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.trip-add select,.trip-add input,.trip-pair select{border:1px solid var(--border);background:var(--white);color:var(--ink);border-radius:10px;padding:8px 9px;font:inherit;font-size:11px;font-weight:700;min-width:0}
+.trip-add input{flex:1 1 80px}
+.trip-add button,.trip-actions button,.trip-go{border:1px solid var(--border);background:var(--white);color:var(--blue);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.trip-go{width:100%;background:var(--blue);color:#fff;border-color:var(--blue);padding:11px}
+.trip-pair{display:flex;gap:8px;align-items:flex-end;margin-top:6px}
+.trip-pair label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.trip-pair small{font-size:8px;font-weight:900;letter-spacing:.08em;color:var(--sub)}
+.trip-pair select{width:100%}
+.trip-pair>button{border:1px solid var(--border);background:var(--white);color:var(--ink);border-radius:10px;width:36px;height:34px;font-size:15px;cursor:pointer}
+.trip-hint,.trip-note{font-size:11px;line-height:1.55;color:var(--sub);margin:8px 0 0}
+.trip-note.ok{color:#1e8a4a;font-weight:700}
+.trip-card{margin-top:12px;border-radius:14px;padding:13px;border:1px solid var(--border);background:var(--citysurface)}
+.trip-card.ok{border-color:#99eea1;background:#f1fdf3}
+.trip-card.slow{border-color:#ffd37a;background:#fff9ea}
+.trip-card.heavy{border-color:#ff9a7c;background:#fff2ee}
+.trip-loading,.trip-error{font-size:11px;font-weight:700;color:var(--sub)}
+.trip-error{color:#c2410c}
+.trip-eta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.trip-eta strong{font-size:34px;line-height:1;font-weight:900;color:var(--ink)}
+.trip-eta span{font-size:11px;color:var(--sub);font-weight:700}
+.trip-eta em{font-style:normal;color:#c2410c;font-weight:900}
+.trip-verdict{margin:8px 0 6px;font-size:12px;font-weight:800;color:var(--ink)}
+.trip-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:6px 0;border-top:1px solid #0001;color:var(--sub);font-weight:700}
+.trip-row b{color:var(--ink)}.trip-row b small{font-weight:700;color:var(--sub)}
+.trip-row.good b{color:#1e8a4a}
+.trip-inc{margin-top:8px;border-top:1px solid #0001;padding-top:8px;font-size:11px}
+.trip-inc>b{display:block;margin-bottom:4px;color:#c2410c}
+.trip-inc-item{display:flex;flex-direction:column;gap:1px;padding:4px 0}
+.trip-inc-item span{font-weight:800;color:var(--ink)}.trip-inc-item small{color:var(--sub)}
+.trip-actions{display:flex;gap:8px;margin-top:10px}.trip-actions button{flex:1}
+.trip-src{display:block;margin-top:8px;font-size:9px;color:var(--sub)}
+[data-theme="dark"] .trip-card.ok{background:#10301d;border-color:#2e7d4f}
+[data-theme="dark"] .trip-card.slow{background:#35290c;border-color:#8a6a1f}
+[data-theme="dark"] .trip-card.heavy{background:#3a1a12;border-color:#9a4a30}
+[data-theme="dark"] .trip-note.ok{color:#7be29a}
+
+/* collapsible map panel */
+.area-intel-min{border:1px solid var(--border);background:var(--white);color:var(--ink);width:30px;height:30px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;flex:none;margin-right:6px}
+.area-intel-head{cursor:default}
+.area-intel.is-min{max-height:none;overflow:hidden;padding-bottom:12px}
+.area-intel.is-min>*:not(.area-intel-head){display:none!important}
+.area-intel.is-min .area-intel-head{cursor:pointer}
+.area-intel.is-min{width:min(300px,calc(100% - 28px))}
