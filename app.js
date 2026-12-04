@@ -143,7 +143,7 @@ function init(){document.body.dataset.theme=st.theme;bind();
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>80||Math.abs(lon)>180)return;
   setMapStyle('satellite');
   if(map)map.flyTo({center:[lon,lat],zoom:Math.max(map.getZoom(),17),duration:600});
-  else if(raster)raster.setView(lat,lon,Math.max(raster.getZoom(),17));
+  else if(raster){const host=document.getElementById('map'),wide=host&&host.clientWidth>=520;raster.setView(lat,lon,Math.max(raster.getZoom(),17),wide?160:0,0);}
  });
  window.addEventListener('roadpulse:inspect-analyse',e=>{
   const lat=Number(e.detail?.lat),lon=Number(e.detail?.lon);
