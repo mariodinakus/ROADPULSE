@@ -49,3 +49,7 @@
 .area-intel.is-min>*:not(.area-intel-head){display:none!important}
 .area-intel.is-min .area-intel-head{cursor:pointer}
 .area-intel.is-min{width:min(300px,calc(100% - 28px))}
+
+/* traffic readability on imagery */
+#map.rp-raster-host[data-map-style="satellite"] .rp-map-tile:not(.rp-map-traffic){filter:brightness(.62) saturate(.8)}
+#map.rp-raster-host .rp-map-traffic{filter:saturate(1.4) contrast(1.12)}
