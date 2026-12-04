@@ -194,9 +194,25 @@ function tuneAreaPanel(panel){
 }
 let userInspect=false;
 document.addEventListener('pointerdown',()=>{userInspect=true;setTimeout(()=>{userInspect=false},900)},true);
-window.addEventListener('roadpulse:inspect-point',()=>{
-  if(!userInspect)return;
-  setTimeout(()=>{const p=$('.area-intel'),b=$('.area-intel-min');if(p&&b&&p.classList.contains('is-min'))b.click()},60);
+function keepPointVisible(lat,lon){
+  const r=raster(),p=$('.area-intel'),host=$('#map');
+  if(!r||!p||p.hidden||!host||!r.position)return;
+  const hr=host.getBoundingClientRect(),pr=p.getBoundingClientRect();
+  if(hr.width<520||pr.width===0)return;
+  const pos=r.position(lat,lon),px=hr.left+pos.x,py=hr.top+pos.y;
+  const covered=px>pr.left-28&&px<pr.right+28&&py>pr.top-28&&py<pr.bottom+28;
+  if(!covered)return;
+  const visibleW=Math.max(160,pr.left-hr.left-14);
+  r.setView(lat,lon,r.getZoom(),hr.width/2-visibleW/2,0);
+}
+window.addEventListener('roadpulse:inspect-point',e=>{
+  const d=e.detail||{},lat=Number(d.lat),lon=Number(d.lon);
+  const user=userInspect;
+  setTimeout(()=>{
+    const p=$('.area-intel'),b=$('.area-intel-min');
+    if(user&&p&&b&&p.classList.contains('is-min'))b.click();
+    if(Number.isFinite(lat)&&Number.isFinite(lon))keepPointVisible(lat,lon);
+  },80);
 });
 function watchPanel(){
   const check=()=>{const p=$('.area-intel');if(p)tuneAreaPanel(p)};
