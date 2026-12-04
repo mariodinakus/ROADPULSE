@@ -192,6 +192,12 @@ function tuneAreaPanel(panel){
   close.parentNode.insertBefore(btn,close);
   panel.classList.add('is-min');sync();
 }
+let userInspect=false;
+document.addEventListener('pointerdown',()=>{userInspect=true;setTimeout(()=>{userInspect=false},900)},true);
+window.addEventListener('roadpulse:inspect-point',()=>{
+  if(!userInspect)return;
+  setTimeout(()=>{const p=$('.area-intel'),b=$('.area-intel-min');if(p&&b&&p.classList.contains('is-min'))b.click()},60);
+});
 function watchPanel(){
   const check=()=>{const p=$('.area-intel');if(p)tuneAreaPanel(p)};
   new MutationObserver(check).observe(document.body,{childList:true,subtree:true});check();
