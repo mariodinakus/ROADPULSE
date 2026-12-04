@@ -65,3 +65,7 @@
 .trip-inc-item:hover,.trip-inc-item.is-selected{background:#fe835b1f;border-color:#fe835b80}
 #incidentList [data-incident],#trafficIncidentList [data-incident]{cursor:pointer;transition:box-shadow .15s,border-color .15s}
 #incidentList .is-selected,#trafficIncidentList .is-selected{box-shadow:0 0 0 2px var(--orange);border-color:var(--orange)}
+
+.snapshot.is-link{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.snapshot.is-link:hover{transform:translateY(-2px);box-shadow:0 10px 26px #17213d22}
+.snapshot.is-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}

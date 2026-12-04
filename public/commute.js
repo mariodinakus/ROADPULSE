@@ -253,7 +253,19 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('#incidentList .is-selected,#trafficIncidentList .is-selected').forEach(x=>x.classList.remove('is-selected'));
   b.classList.add('is-selected');
 },true);
+function wireSnapshotTiles(){
+  const map=[['metricIncidents','incidents'],['metricDelay','incidents'],['metricParking','parking']];
+  map.forEach(([id,view])=>{
+    const el=document.getElementById(id),tile=el&&el.closest('.snapshot');
+    if(!tile||tile.dataset.rpLink)return;
+    tile.dataset.rpLink='1';tile.classList.add('is-link');tile.tabIndex=0;tile.setAttribute('role','button');
+    const go=()=>{const b=document.querySelector('.top-nav [data-view="'+view+'"]');if(b)b.click()};
+    tile.addEventListener('click',go);
+    tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+}
 function mount(){
+  wireSnapshotTiles();
   const pane=$('.side-tab[data-pane="traffic"]');
   if(!pane||$('#tripsRoot'))return;
   const box=document.createElement('section');box.id='tripsRoot';box.className='trips-card';
